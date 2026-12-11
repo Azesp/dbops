@@ -4,4 +4,11 @@ permissions:
   contents: read
 jobs:
   validate:
-    uses: Azesp/azesp-governance/.github/workflows/project-knowledge.yml@5acd6f1f469a799d530bd6ef3c42b11c60bfc349
+    uses: Azesp/azesp-governance/.github/workflows/project-knowledge.yml@34d3ce625e744d21c5b2891728e1aa80dac1768b
+  consolidate:
+    if: always()
+    needs: validate
+    uses: Azesp/devops/.github/workflows/consolidated-report.yml@9985a028e175469cb470a7a9d2e557fefdd6c28c
+    with:
+      expected-categories: knowledge
+      artifact-pattern: quality-report-*-${{ github.run_attempt }}
