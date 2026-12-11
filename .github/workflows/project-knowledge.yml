@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    uses: Azesp/azesp-governance/.github/workflows/project-knowledge.yml@34d3ce625e744d21c5b2891728e1aa80dac1768b
+    uses: Azesp/azesp-governance/.github/workflows/project-knowledge.yml@f65ed045cf723c2a12a3e31f892d94289cef93b8
   consolidate:
     if: always()
     needs: validate
