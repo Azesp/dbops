@@ -1,0 +1,16 @@
+name: Publish engineering quality
+on:
+  workflow_run:
+    workflows: [Project knowledge]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+jobs:
+  publish:
+    uses: Azesp/devops/.github/workflows/publish-quality-comment.yml@9985a028e175469cb470a7a9d2e557fefdd6c28c
+    with:
+      source-workflow: Project knowledge
+      source-workflow-path: .github/workflows/project-knowledge.yml
+      expected-categories: knowledge
