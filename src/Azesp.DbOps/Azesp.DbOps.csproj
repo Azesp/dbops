@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src</PathMap>
+    <DeterministicTimestamp>2000-01-01T00:00:00Z</DeterministicTimestamp>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <Version>0.1.0-local</Version>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>Azesp.DbOps</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Azesp.DbOps.Abstractions/Azesp.DbOps.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
