@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "Azesp.DbOps.Abstractions/0.1.0-local": {
+        "runtime": {
+          "Azesp.DbOps.Abstractions.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Azesp.DbOps.Abstractions/0.1.0-local": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "5kk6aVF9NLA=",
+  "success": true,
+  "projectFilePath": "D:\\repos\\Azesp\\repos\\dbops\\tests\\Azesp.DbOps.Tests\\Azesp.DbOps.Tests.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Vikas Mishra\\.nuget\\packages\\microsoft.netcore.app.ref\\9.0.23\\microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\Vikas Mishra\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\9.0.23\\microsoft.windowsdesktop.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\Vikas Mishra\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\9.0.23\\microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\Vikas Mishra\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\9.0.23\\microsoft.netcore.app.host.win-x64.9.0.23.nupkg.sha512"
+  ],
+  "logs": []
+}
