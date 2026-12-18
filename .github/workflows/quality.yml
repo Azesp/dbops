@@ -1,0 +1,42 @@
+name: Engineering quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: Azesp/devops/.github/workflows/dotnet-build.yml@4e62e1abbe9a12c8eb9c676b9af3225c3a4e270e
+    with:
+      solution: Azesp.DbOps.sln
+  test:
+    uses: Azesp/devops/.github/workflows/dotnet-build-test.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
+    with:
+      solution: Azesp.DbOps.sln
+  quality:
+    uses: Azesp/devops/.github/workflows/dotnet-quality.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
+    with:
+      solution: Azesp.DbOps.sln
+  coverage:
+    uses: Azesp/devops/.github/workflows/dotnet-coverage.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
+    with:
+      project: tests/Azesp.DbOps.Tests/Azesp.DbOps.Tests.csproj
+  dependency-security:
+    uses: Azesp/devops/.github/workflows/dotnet-security.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
+    with:
+      solution: Azesp.DbOps.sln
+  sbom:
+    uses: Azesp/devops/.github/workflows/dotnet-sbom.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
+    with:
+      solution: Azesp.DbOps.sln
+      contract-ref: f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
+  knowledge:
+    uses: Azesp/azesp-governance/.github/workflows/project-knowledge.yml@f65ed045cf723c2a12a3e31f892d94289cef93b8
+  consolidate:
+    if: always()
+    needs: [build, test, quality, coverage, dependency-security, sbom, knowledge]
+    uses: Azesp/devops/.github/workflows/consolidated-report.yml@9985a028e175469cb470a7a9d2e557fefdd6c28c
+    with:
+      expected-categories: build test code-quality coverage dependency-security sbom knowledge
