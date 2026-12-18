@@ -1,4 +1,6 @@
 using Azesp.DbOps.Abstractions;
+using System;
+using System.Collections.Generic;
 using System.Data;
 
 namespace Azesp.DbOps;
@@ -35,8 +37,10 @@ internal sealed class MigrationJournal
         using var cmd = connection.CreateCommand();
         cmd.CommandText = $"SELECT id, checksum FROM {TableName}";
         using var reader = cmd.ExecuteReader();
+        var idIdx = reader.GetOrdinal("id");
+        var checksumIdx = reader.GetOrdinal("checksum");
         while (reader.Read())
-            result[reader.GetString(0)] = reader.GetString(1);
+            result[reader.GetString(idIdx)] = reader.GetString(checksumIdx);
         return result;
     }
 

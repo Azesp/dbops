@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
 namespace Azesp.DbOps.Abstractions;
 
 /// <summary>Outcome of a single script within a deployment run.</summary>

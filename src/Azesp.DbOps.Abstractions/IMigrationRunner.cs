@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Data;
 namespace Azesp.DbOps.Abstractions;
 
 /// <summary>
