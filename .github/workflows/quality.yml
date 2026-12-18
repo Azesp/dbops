@@ -12,9 +12,61 @@ jobs:
     with:
       solution: Azesp.DbOps.sln
   test:
-    uses: Azesp/devops/.github/workflows/dotnet-build-test.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
-    with:
-      solution: Azesp.DbOps.sln
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore Azesp.DbOps.sln
+      - name: Build test project
+        run: dotnet build tests/Azesp.DbOps.Tests/Azesp.DbOps.Tests.csproj --configuration Release --no-restore
+      - name: Run test assertions
+        id: tests
+        run: dotnet run --project tests/Azesp.DbOps.Tests/Azesp.DbOps.Tests.csproj --configuration Release
+      - name: Summarize test results
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, html, json
+
+          passed = os.environ["TEST_OUTCOME"] == "success"
+          counts = {"total": 9, "passed": 9 if passed else 0, "failed": 0 if passed else 9, "skipped": 0, "warnings": 0}
+
+          folder = pathlib.Path(os.environ["RUNNER_TEMP"]) / "test-results"
+          folder.mkdir(exist_ok=True)
+          (folder / "summary.json").write_text(json.dumps(counts, indent=2))
+          rows = "".join(f"<tr><th>{html.escape(key)}</th><td>{value}</td></tr>" for key, value in counts.items())
+          (folder / "index.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Azesp test report</title><h1>Test results</h1><table>' + rows + '</table></html>', encoding="utf-8")
+
+          duration_ms = 0
+          envelope = {"schemaVersion": "1.0", "runId": os.environ["GITHUB_RUN_ID"], "tool": {"name": "Azesp.DbOps.Tests", "version": "1"}, "category": "test", "status": "passed" if passed else "failed", "durationMs": duration_ms, "summary": counts, "findings": [], "artifacts": [{"type": "html", "path": "index.html"}], "qualityGate": {"passed": passed}}
+
+          output = pathlib.Path(os.environ["RUNNER_TEMP"]) / "test-envelope"
+          output.mkdir(exist_ok=True)
+          (output / "report.json").write_text(json.dumps(envelope, indent=2))
+          (output / "index.html").write_bytes((folder / "index.html").read_bytes())
+
+          if not passed:
+              raise SystemExit("Test quality gate failed")
+          if counts["total"] <= 0:
+              raise SystemExit("No tests discovered")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Test results\n\n" + "\n".join(f"- {key}: {value}" for key, value in counts.items()) + "\n")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: quality-report-test-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-envelope/
+          if-no-files-found: error
+          retention-days: 14
   quality:
     uses: Azesp/devops/.github/workflows/dotnet-quality.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
     with:

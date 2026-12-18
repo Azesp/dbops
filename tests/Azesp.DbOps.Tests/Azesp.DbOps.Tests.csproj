@@ -13,9 +13,4 @@
     <ProjectReference Include="../../src/Azesp.DbOps/Azesp.DbOps.csproj" />
     <ProjectReference Include="../../src/Azesp.DbOps.Abstractions/Azesp.DbOps.Abstractions.csproj" />
   </ItemGroup>
-  <!-- Run the dependency-free assertions from dotnet test without a test adapter. -->
-  <Target Name="RunAssertions" AfterTargets="VSTest">
-    <Exec Command="&quot;$(DOTNET_ROOT)/dotnet&quot; &quot;$(TargetPath)&quot;" />
-    <Message Importance="high" Text="Passed $(MSBuildProjectName) assertions" />
-  </Target>
 </Project>
