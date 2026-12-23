@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Azesp.DbOps/Azesp.DbOps.csproj"/>
+  <Project Path="src/Azesp.DbOps.Abstractions/Azesp.DbOps.Abstractions.csproj"/>
+  <Project Path="tests/Azesp.DbOps.Tests/Azesp.DbOps.Tests.csproj"/>
+</Solution>
