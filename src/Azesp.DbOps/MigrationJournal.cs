@@ -1,46 +1,26 @@
-using Azesp.DbOps.Abstractions;
-using System;
-using System.Collections.Generic;
 using System.Data;
 
 namespace Azesp.DbOps;
 
-/// <summary>
-/// Manages the deployment journal table inside the target database.
-/// Journal columns: id (text PK), applied_at (text), checksum (text).
-/// Uses SQL-92 DDL; works with any ADO.NET provider that supports CREATE TABLE IF NOT EXISTS.
-/// </summary>
-internal sealed class MigrationJournal
+public enum JournalDialect { PostgreSql, SqlServer }
+
+internal sealed class MigrationJournal(JournalDialect dialect)
 {
-    private const string TableName = "_dbops_history";
-
-    private readonly string _createDdl =
-        $"""
-        CREATE TABLE IF NOT EXISTS {TableName} (
-            id         TEXT    NOT NULL PRIMARY KEY,
-            applied_at TEXT    NOT NULL,
-            checksum   TEXT    NOT NULL
-        )
-        """;
-
-    public void EnsureCreated(IDbConnection connection)
-    {
-        using var cmd = connection.CreateCommand();
-        cmd.CommandText = _createDdl;
-        cmd.ExecuteNonQuery();
-    }
-
     public IReadOnlyDictionary<string, string> LoadApplied(IDbConnection connection)
     {
-        EnsureCreated(connection);
+        using var query = connection.CreateCommand();
+        query.CommandText = dialect == JournalDialect.SqlServer
+            ? "SELECT OBJECT_ID(N'dbo._dbops_history', N'U')"
+            : "SELECT to_regclass('_dbops_history')";
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        using var cmd = connection.CreateCommand();
-        cmd.CommandText = $"SELECT id, checksum FROM {TableName}";
-        using var reader = cmd.ExecuteReader();
-        var idIdx = reader.GetOrdinal("id");
-        var checksumIdx = reader.GetOrdinal("checksum");
+        if (query.ExecuteScalar() is null or DBNull)
+            return result;
+        query.CommandText = dialect == JournalDialect.SqlServer
+            ? "SELECT id, checksum FROM dbo._dbops_history"
+            : "SELECT id, checksum FROM _dbops_history";
+        using var reader = query.ExecuteReader();
         while (reader.Read())
-            result[reader.GetString(idIdx)] = reader.GetString(checksumIdx);
+            result.Add(reader.GetString(0), reader.GetString(1));
         return result;
     }
 
@@ -48,18 +28,25 @@ internal sealed class MigrationJournal
     {
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
-        cmd.CommandText = $"INSERT INTO {TableName} (id, applied_at, checksum) VALUES (@id, @at, @cs)";
+        cmd.CommandText = dialect == JournalDialect.SqlServer
+            ? "IF OBJECT_ID(N'dbo._dbops_history', N'U') IS NULL CREATE TABLE dbo._dbops_history (id NVARCHAR(256) PRIMARY KEY, applied_at VARCHAR(40) NOT NULL, checksum CHAR(64) NOT NULL)"
+            : "CREATE TABLE IF NOT EXISTS _dbops_history (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL, checksum TEXT NOT NULL)";
+        cmd.ExecuteNonQuery();
+        cmd.CommandText = dialect == JournalDialect.SqlServer
+            ? "INSERT INTO dbo._dbops_history (id, applied_at, checksum) VALUES (@id, @at, @cs)"
+            : "INSERT INTO _dbops_history (id, applied_at, checksum) VALUES (@id, @at, @cs)";
         AddParam(cmd, "@id", id);
         AddParam(cmd, "@at", DateTimeOffset.UtcNow.ToString("O"));
         AddParam(cmd, "@cs", checksum);
-        cmd.ExecuteNonQuery();
+        if (cmd.ExecuteNonQuery() != 1)
+            throw new DataException("Journal insert failed.");
     }
 
     private static void AddParam(IDbCommand cmd, string name, string value)
     {
-        var p = cmd.CreateParameter();
-        p.ParameterName = name;
-        p.Value = value;
-        cmd.Parameters.Add(p);
+        var parameter = cmd.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        cmd.Parameters.Add(parameter);
     }
 }

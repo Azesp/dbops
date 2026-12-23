@@ -17,7 +17,7 @@ public sealed record MigrationScript(
     string Phase = "migration")
 {
     /// <summary>SHA-256 hex checksum of the UTF-8 SQL text.</summary>
-    public string Checksum { get; } = ComputeChecksum(Sql);
+    public string Checksum => ComputeChecksum(Sql);
 
     private static string ComputeChecksum(string sql)
     {
